@@ -1,0 +1,370 @@
+/* =========================================================
+   Simulador SO: Concurrencia — Estilo "Cockpit Industrial"
+   ========================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap");
+
+/* ── Variables ─────────────────────────────────────────── */
+:root {
+  --bg: #0b0e14;
+  --surface: #111722;
+  --panel: #161d2b;
+  --border: #1e2d45;
+  --accent: #00e5ff;
+  --accent2: #ff3c5f;
+  --green: #00ff88;
+  --red: #ff2244;
+  --text: #c8daf0;
+  --muted: #4a6080;
+  --glow: 0 0 12px rgba(0, 229, 255, 0.55);
+  --glow-red: 0 0 12px rgba(255, 34, 68, 0.6);
+  --glow-grn: 0 0 14px rgba(0, 255, 136, 0.7);
+}
+
+/* ── Reset & base ──────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Share Tech Mono", monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.5rem 1rem 4rem;
+
+  /* subtle scanline overlay */
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.12) 2px,
+    rgba(0, 0, 0, 0.12) 4px
+  );
+}
+
+/* ── Header ────────────────────────────────────────────── */
+header {
+  width: 100%;
+  max-width: 680px;
+  text-align: center;
+  margin-bottom: 2.8rem;
+}
+
+header .label {
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.75;
+  margin-bottom: 0.4rem;
+}
+
+h1 {
+  font-family: "Orbitron", sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 30px rgba(0, 229, 255, 0.35);
+  line-height: 1.25;
+}
+
+h1 span {
+  color: var(--accent);
+}
+
+/* ── Main layout card ──────────────────────────────────── */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2rem;
+  position: relative;
+
+  /* corner notches */
+  clip-path: polygon(
+    0 12px,
+    12px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 229, 255, 0.04) 0%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+
+/* ── Track wrapper ─────────────────────────────────────── */
+.track-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.track-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ── Pista (race track) ────────────────────────────────── */
+#pista {
+  width: 300px;
+  height: 300px;
+
+  /* asphalt ring */
+  border: 22px solid #1a2130;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 2px #0d1520,
+    inset 0 0 0 3px #263347,
+    0 0 0 1px var(--border),
+    0 0 40px rgba(0, 0, 0, 0.7);
+
+  position: relative;
+  background: #0f2318; /* inner grass */
+
+  /* dashed center line */
+  background-image: radial-gradient(
+    ellipse at center,
+    #133220 60%,
+    #0c1c10 100%
+  );
+}
+
+/* track lane lines */
+#pista::before,
+#pista::after {
+  content: "";
+  position: absolute;
+  border-radius: 6px;
+  border: 1px dashed rgba(255, 255, 255, 0.06);
+}
+#pista::before {
+  inset: -10px;
+}
+#pista::after {
+  inset: 10px;
+}
+
+/* ── Semáforos ─────────────────────────────────────────── */
+.semaforo {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  position: absolute;
+  border: 2px solid #0a121e;
+  box-shadow: 0 0 0 1px var(--muted);
+  transition:
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+
+  /* housing */
+  background: var(--red);
+}
+
+/* lit states */
+.semaforo.verde {
+  background: var(--green) !important;
+  box-shadow:
+    var(--glow-grn),
+    0 0 0 1px var(--green);
+}
+.semaforo.rojo {
+  background: var(--red) !important;
+  box-shadow:
+    var(--glow-red),
+    0 0 0 1px var(--red);
+}
+
+/* positions */
+#sem_norte {
+  top: -32px;
+  left: 263px;
+}
+#sem_este {
+  top: 263px;
+  right: -32px;
+}
+#sem_sur {
+  bottom: -32px;
+  left: -32px;
+}
+#sem_oeste {
+  top: -32px;
+  left: -32px;
+}
+
+/* ── Autos ─────────────────────────────────────────────── */
+.auto {
+  width: 14px;
+  height: 14px;
+  position: absolute;
+  border-radius: 3px;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+  z-index: 10;
+}
+
+#auto_0 {
+  background: var(--accent);
+  box-shadow: var(--glow);
+}
+
+#auto_1 {
+  background: var(--accent2);
+  box-shadow: var(--glow-red);
+}
+
+/* ── Status bar ────────────────────────────────────────── */
+.status-bar {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.status-bar .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.dot-blue {
+  background: var(--accent);
+  box-shadow: var(--glow);
+}
+.dot-red {
+  background: var(--accent2);
+  box-shadow: var(--glow-red);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ── Leyenda ───────────────────────────────────────────── */
+#leyenda {
+  margin-top: 2rem;
+  width: 100%;
+  max-width: 500px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.4rem 1.6rem;
+  clip-path: polygon(
+    0 8px,
+    8px 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+}
+
+.leyenda-title {
+  font-family: "Orbitron", sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+  opacity: 0.8;
+}
+
+#leyenda p {
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--text);
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+#leyenda p:last-child {
+  border-bottom: none;
+}
+
+#leyenda p b {
+  color: #fff;
+  font-weight: normal;
+}
+
+#leyenda p .tag {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  border-radius: 2px;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+  margin-top: 0.1em;
+}
+
+.tag-blue {
+  background: rgba(0, 229, 255, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+}
+.tag-red {
+  background: rgba(255, 60, 95, 0.15);
+  color: var(--accent2);
+  border: 1px solid rgba(255, 60, 95, 0.3);
+}
+.tag-sem {
+  background: rgba(0, 255, 136, 0.1);
+  color: var(--green);
+  border: 1px solid rgba(0, 255, 136, 0.25);
+}
+
+/* ── Scrollbar ─────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}

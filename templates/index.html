@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulador SO: Concurrencia</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <header>
+      <p class="label">Sistema Operativo — Módulo 4</p>
+      <h1>
+        Simulación de <span>Hilos</span>:<br />Planificación &amp; Semáforos
+      </h1>
+    </header>
+    <div class="card">
+      <div class="track-wrapper">
+        <div class="track-label">// pista de ejecución — vista superior</div>
+        <div id="pista">
+          <div id="sem_norte" class="semaforo"></div>
+          <div id="sem_este" class="semaforo"></div>
+          <div id="sem_sur" class="semaforo"></div>
+          <div id="sem_oeste" class="semaforo"></div>
+          <div id="auto_0" class="auto" style="margin: -8px 0 0 -8px"></div>
+          <div id="auto_1" class="auto" style="margin: -8px 0 0 -8px"></div>
+        </div>
+        <div class="status-bar">
+          <span class="dot dot-blue"></span>
+          <span>HILO-0 &nbsp;|&nbsp; BAJO</span>
+          &nbsp;&nbsp;
+          <span class="dot dot-red"></span>
+          <span>HILO-1 &nbsp;|&nbsp; ALTO</span>
+        </div>
+      </div>
+    </div>
+    <div id="leyenda">
+      <p class="leyenda-title">// referencia del simulador</p>
+      <p>
+        <span class="tag tag-blue">HILO-0</span>
+        <span>🚙 <b>Auto Azul — Hilo Lento:</b> Menor prioridad de CPU.</span>
+      </p>
+
+      <p>
+        <span class="tag tag-red">HILO-1</span>
+        <span
+          >🚗 <b>Auto Rojo — Hilo Rápido:</b> Mayor prioridad de CPU. Se detiene
+          si alcanza al azul (Exclusión Mutua).</span
+        >
+      </p>
+      <p>
+        <span class="tag tag-sem">MUTEX</span>
+        <span
+          >🚦 <b>Semáforos:</b> Actúan como Mutex para proteger secciones
+          críticas de la memoria.</span
+        >
+      </p>
+    </div>
+
+    <script>
+      function actualizar() {
+        fetch("/datos")
+          .then((response) => response.json())
+          .then((data) => {
+            const gestionarClasesSemaforo = (id, estado) => {
+              const el = document.getElementById(id);
+              if (estado === "VERDE") {
+                el.classList.add("verde");
+                el.classList.remove("rojo");
+              } else {
+                el.classList.add("rojo");
+                el.classList.remove("verde");
+              }
+            };
+
+            gestionarClasesSemaforo("sem_norte", data.semaforos.norte.estado);
+            gestionarClasesSemaforo("sem_este", data.semaforos.este.estado);
+            gestionarClasesSemaforo("sem_sur", data.semaforos.sur.estado);
+            gestionarClasesSemaforo("sem_oeste", data.semaforos.oeste.estado);
+
+            data.autos.forEach((auto, index) => {
+              const divAuto = document.getElementById("auto_" + index);
+              if (divAuto) {
+                const offset = -11;
+                divAuto.style.left = auto.x + offset + "px";
+                divAuto.style.top = auto.y + offset + "px";
+              }
+            });
+          })
+          .catch((err) =>
+            console.error("Error al obtener datos del servidor:", err),
+          );
+      }
+      setInterval(actualizar, 50);
+    </script>
+  </body>
+</html>
